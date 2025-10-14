@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encuestas SICOS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --radius: 12px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ed 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding-bottom: 20px;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, #1a2530 100%);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            border-radius: 0 0 20px 20px;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        
+        .logo i {
+            color: var(--secondary);
+        }
+        
+        .tagline {
+            font-size: 16px;
+            opacity: 0.9;
+            max-width: 90%;
+            margin: 0 auto;
+        }
+        
+        .selection-screen, .survey-screen {
+            background-color: white;
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-top: 24px;
+            box-shadow: var(--shadow);
+            width: 100%;
+        }
+        
+        h1 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 24px;
+        }
+        
+        h2 {
+            color: var(--secondary);
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f0f0;
+            font-size: 22px;
+        }
+        
+        .survey-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-top: 24px;
+        }
+        
+        .survey-option {
+            background: linear-gradient(to right, #f8f9fa, #ffffff);
+            border-radius: var(--radius);
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .survey-option:hover, .survey-option:active {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+            border-color: var(--secondary);
+        }
+        
+        .option-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: var(--secondary);
+            flex-shrink: 0;
+        }
+        
+        .option-content {
+            flex: 1;
+        }
+        
+        .survey-option h3 {
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+        
+        .survey-option p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .question {
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .question:last-of-type {
+            border-bottom: none;
+        }
+        
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 18px;
+            color: var(--dark);
+            font-size: 18px;
+            line-height: 1.4;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        
+        .option {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            transition: background-color 0.2s;
+        }
+        
+        .option:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .option input[type="radio"], .option input[type="checkbox"] {
+            margin-top: 3px;
+            transform: scale(1.2);
+        }
+        
+        .option label {
+            cursor: pointer;
+            font-size: 16px;
+            line-height: 1.4;
+            flex: 1;
+        }
+        
+        .text-input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-top: 8px;
+            font-size: 16px;
+            background-color: #fafafa;
+        }
+        
+        .text-input:focus {
+            border-color: var(--secondary);
+            outline: none;
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        textarea.text-input {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 12px;
+        }
+        
+        .btn {
+            padding: 16px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, var(--secondary), #2980b9);
+            color: white;
+            box-shadow: 0 4px 6px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(to right, #95a5a6, #7f8c8d);
+            color: white;
+        }
+        
+        .btn-success {
+            background: linear-gradient(to right, var(--success), #27ae60);
+            color: white;
+            box-shadow: 0 4px 6px rgba(46, 204, 113, 0.3);
+        }
+        
+        .btn:hover {
+            opacity: 0.95;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .thank-you {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .thank-you i {
+            font-size: 60px;
+            color: var(--success);
+            margin-bottom: 20px;
+        }
+        
+        .thank-you h2 {
+            color: var(--success);
+            border: none;
+            margin-bottom: 16px;
+        }
+        
+        .thank-you p {
+            margin-bottom: 12px;
+            font-size: 16px;
+            color: #555;
+        }
+        
+        .progress-container {
+            margin-bottom: 30px;
+        }
+        
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, var(--secondary), #2980b9);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 4px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #7f8c8d;
+            font-size: 14px;
+            padding: 0 16px;
+        }
+        
+        /* Mejoras para móviles muy pequeños */
+        @media (max-width: 360px) {
+            .container {
+                padding: 0 12px;
+            }
+            
+            .selection-screen, .survey-screen {
+                padding: 20px 16px;
+            }
+            
+            h1 {
+                font-size: 22px;
+            }
+            
+            .question-text {
+                font-size: 17px;
+            }
+            
+            .btn {
+                padding: 14px 16px;
+                font-size: 15px;
+            }
+        }
+        
+        /* Para tablets y pantallas más grandes */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 700px;
+            }
+            
+            .survey-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .option-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+            }
+        }
+        
+        /* Para desktop */
+        @media (min-width: 1024px) {
+            .container {
+                max-width: 800px;
+            }
+        }
+        
+        /* Animaciones */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .selection-screen, .survey-screen, .thank-you {
+            animation: fadeIn 0.5s ease;
+        }
+        
+        /* Estado de carga */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-poll"></i>
+                SICOS
+            </div>
+            <div class="tagline">Su satisfacción es nuestra prioridad</div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- Pantalla de selección de encuesta -->
+        <div id="selectionScreen" class="selection-screen">
+            <h1>Seleccione el área de su encuesta</h1>
+            <p style="text-align: center; margin-bottom: 10px; color: #666;">Por favor, elija el tipo de servicio que recibió para completar la encuesta correspondiente.</p>
+            
+            <div class="survey-options">
+                <div class="survey-option" data-survey="technical">
+                    <div class="option-icon">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                    <div class="option-content">
+                        <h3>Soporte Técnico</h3>
+                        <p>Evaluación del servicio de reparación y mantenimiento de equipos</p>
+                    </div>
+                </div>
+                
+                <div class="survey-option" data-survey="systems">
+                    <div class="option-icon">
+                        <i class="fas fa-laptop-code"></i>
+                    </div>
+                    <div class="option-content">
+                        <h3>Sistemas Informáticos</h3>
+                        <p>Encuesta sobre servicios de copias, diseño, edición y más</p>
+                    </div>
+                </div>
+                
+                <div class="survey-option" data-survey="sales">
+                    <div class="option-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="option-content">
+                        <h3>Ventas</h3>
+                        <p>Opinión sobre productos electrónicos y experiencia de compra</p>
+                    </div>
+                </div>
+                
+                <div class="survey-option" data-survey="visa">
+                    <div class="option-icon">
+                        <i class="fas fa-passport"></i>
+                    </div>
+                    <div class="option-content">
+                        <h3>Trámites de Visa</h3>
+                        <p>Evaluación del servicio de asesoría y trámite de visas</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Pantalla de encuesta (inicialmente oculta) -->
+        <div id="surveyScreen" class="survey-screen hidden">
+            <div class="progress-container">
+                <div class="progress-info">
+                    <span id="progressText">Pregunta 1 de 5</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress" id="progressBar"></div>
+                </div>
+            </div>
+            
+            <h1 id="surveyTitle">Encuesta</h1>
+            
+            <form id="surveyForm">
+                <!-- Las preguntas se insertarán aquí dinámicamente -->
+            </form>
+            
+            <div class="buttons">
+                <button type="button" id="backButton" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </button>
+                <button type="button" id="nextButton" class="btn btn-primary">
+                    Siguiente <i class="fas fa-arrow-right"></i>
+                </button>
+                <button type="submit" id="submitButton" class="btn btn-success hidden">
+                    <i class="fas fa-paper-plane"></i> Enviar
+                </button>
+            </div>
+        </div>
+        
+        <!-- Pantalla de agradecimiento (inicialmente oculta) -->
+        <div id="thankYouScreen" class="survey-screen thank-you hidden">
+            <i class="fas fa-check-circle"></i>
+            <h2>¡Gracias por completar nuestra encuesta!</h2>
+            <p>Su opinión es muy valiosa para nosotros y nos ayuda a mejorar nuestros servicios.</p>
+            <p>En breve será redirigido a la página principal.</p>
+            <div class="buttons" style="justify-content: center; margin-top: 30px;">
+                <button type="button" id="newSurveyButton" class="btn btn-primary">
+                    <i class="fas fa-redo"></i> Nueva Encuesta
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>SICOS &copy; 2025 - Todos los derechos reservados</p>
+        </div>
+    </footer>
+
+    <script>
+        // Datos de las encuestas
+        const surveys = {
+            technical: {
+                title: "Soporte Técnico",
+                questions: [
+                    {
+                        text: "¿Quedó satisfecho con el servicio brindado a su equipo?",
+                        type: "radio",
+                        options: [
+                            "Sí, perfecto",
+                            "Funciona, pero persiste un detalle menor",
+                            "No, sigue con el mismo problema"
+                        ]
+                    },
+                    {
+                        text: "¿Necesita algún otro servicio para algunos de sus equipos?",
+                        type: "conditional",
+                        options: [
+                            {text: "Sí, necesito ayuda con:", input: true},
+                            {text: "No, por el momento", input: false}
+                        ]
+                    },
+                    {
+                        text: "¿Le gustaría que revisemos sus otros equipos?",
+                        type: "conditional",
+                        options: [
+                            {text: "Sí, tengo equipos que necesitan revisión", input: true},
+                            {text: "No, gracias", input: false}
+                        ]
+                    },
+                    {
+                        text: "¿Conoce a alguien que también necesite soporte técnico para sus equipos?",
+                        type: "conditional",
+                        options: [
+                            {text: "Sí, su nombre y teléfono:", input: true},
+                            {text: "No por ahora", input: false}
+                        ]
+                    },
+                    {
+                        text: "¿Algún comentario sobre la atención de nuestro técnico?",
+                        type: "text"
+                    }
+                ]
+            },
+            systems: {
+                title: "Servicios de Sistemas Informáticos",
+                questions: [
+                    {
+                        text: "¿Para qué servicio nos visitó hoy?",
+                        type: "radio",
+                        options: [
+                            "Fotocopias/Impresiones",
+                            "Redacción/Traducciones",
+                            "Edición de audio/música",
+                            "Diseño gráfico",
+                            {text: "Otro:", input: true}
+                        ]
+                    },
+                    {
+                        text: "¿El trabajo entregado cumplió con sus expectativas de calidad y tiempo?",
+                        type: "radio",
+                        options: [
+                            "Sí, superó expectativas",
+                            "Cumplió lo esperado",
+                            "No cumplió totalmente"
+                        ]
+                    },
+                    {
+                        text: "¿Necesita alguno de estos servicios adicionales ahora mismo?",
+                        type: "radio",
+                        options: [
+                            "Copias urgentes adicionales",
+                            "Diseño de tarjetas o folletos",
+                            "Edición de video",
+                            "No, por ahora"
+                        ]
+                    },
+                    {
+                        text: "¿Tiene algún proyecto próximo donde podamos apoyarle?",
+                        type: "conditional",
+                        options: [
+                            {text: "Sí, necesito algo para la fecha:", input: true},
+                            {text: "No por ahora", input: false}
+                        ]
+                    },
+                    {
+                        text: "¿Conoce a alguien que necesite servicios de copias, diseño o edición?",
+                        type: "conditional",
+                        options: [
+                            {text: "Sí, nombre y teléfono:", input: true},
+                            {text: "No por el momento", input: false}
+                        ]
+                    }
+                ]
+            },
+            sales: {
+                title: "Ventas (Productos Electrónicos)",
+                questions: [
+                    {
+                        text: "¿El producto electrónico que adquirió cumplió con sus expectativas?",
+                        type: "radio",
+                        options: [
+                            "Sí, totalmente",
+                            "Parcialmente",
+                            "No"
+                        ]
+                    },
+                    {
+                        text: "¿Le gustaría recibir asesoría sobre accesorios para su equipo?",
+                        type: "conditional",
+                        options: [
+                            {text: "Sí, me interesan:", input: true},
+                            {text: "No necesito nada más", input: false}
+                        ]
+                    },
+                    {
+                        text: "¿Está buscando algún otro equipo electrónico en este momento?",
+                        type: "conditional",
+                        options: [
+                            {text: "Sí, específicamente:", input: true},
+                            {text: "No por ahora", input: false}
+                        ]
+                    },
+                    {
+                        text: "¿Conoce a alguien que esté buscando comprar productos electrónicos?",
+                        type: "conditional",
+                        options: [
+                            {text: "Sí, nombre y teléfono:", input: true},
+                            {text: "No tengo conocidos interesados", input: false}
+                        ]
+                    },
+                    {
+                        text: "¿Qué producto electrónico le gustaría que traigamos a nuestra tienda?",
+                        type: "text"
+                    }
+                ]
+            },
+            visa: {
+                title: "Trámites de Visa",
+                questions: [
+                    {
+                        text: "¿Cuál fue el resultado de su solicitud de visa?",
+                        type: "radio",
+                        options: [
+                            "Aprobada ✅",
+                            "Rechazada",
+                            "En proceso aún"
+                        ]
+                    },
+                    {
+                        text: "¿Por cuánto tiempo se la otorgaron?",
+                        type: "radio",
+                        options: [
+                            "6 meses - 1 año",
+                            "2-5 años",
+                            "10 años"
+                        ],
+                        showIf: {question: 0, answer: "Aprobada ✅"}
+                    },
+                    {
+                        text: "¿Necesita alguno de estos trámites relacionados para usted o su familia?",
+                        type: "radio",
+                        options: [
+                            "Pasaporte nuevo o renovación",
+                            "Legalización de documentos",
+                            "Traducciones oficiales certificadas",
+                            "No, por ahora"
+                        ]
+                    },
+                    {
+                        text: "¿Le gustaría que le contactemos para su renovación cuando se aproxime la fecha?",
+                        type: "conditional",
+                        options: [
+                            {text: "Sí, por favor - Mi vencimiento es:", input: true},
+                            {text: "No, yo los contactaré", input: false}
+                        ]
+                    },
+                    {
+                        text: "¿Conoce a alguien que esté planeando tramitar una visa?",
+                        type: "conditional",
+                        options: [
+                            {text: "Sí, nombre y teléfono:", input: true},
+                            {text: "No por el momento", input: false}
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // Variables globales
+        let currentSurvey = null;
+        let currentQuestion = 0;
+        let answers = {};
+
+        // Elementos DOM
+        const selectionScreen = document.getElementById('selectionScreen');
+        const surveyScreen = document.getElementById('surveyScreen');
+        const thankYouScreen = document.getElementById('thankYouScreen');
+        const surveyTitle = document.getElementById('surveyTitle');
+        const surveyForm = document.getElementById('surveyForm');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const progressPercent = document.getElementById('progressPercent');
+        const backButton = document.getElementById('backButton');
+        const nextButton = document.getElementById('nextButton');
+        const submitButton = document.getElementById('submitButton');
+        const newSurveyButton = document.getElementById('newSurveyButton');
+
+        // Inicializar eventos
+        document.querySelectorAll('.survey-option').forEach(option => {
+            option.addEventListener('click', () => {
+                const surveyType = option.getAttribute('data-survey');
+                startSurvey(surveyType);
+            });
+        });
+
+        backButton.addEventListener('click', goToPreviousQuestion);
+        nextButton.addEventListener('click', goToNextQuestion);
+        submitButton.addEventListener('click', submitSurvey);
+        newSurveyButton.addEventListener('click', startNewSurvey);
+
+        // Funciones
+        function startSurvey(surveyType) {
+            currentSurvey = surveyType;
+            currentQuestion = 0;
+            answers = {};
+            
+            selectionScreen.classList.add('hidden');
+            surveyScreen.classList.remove('hidden');
+            
+            surveyTitle.textContent = `Encuesta - ${surveys[surveyType].title}`;
+            displayQuestion();
+            updateProgressBar();
+        }
+
+        function displayQuestion() {
+            surveyForm.innerHTML = '';
+            const questionData = surveys[currentSurvey].questions[currentQuestion];
+            
+            // Verificar si la pregunta debe mostrarse según condiciones
+            if (questionData.showIf) {
+                const dependentAnswer = answers[questionData.showIf.question];
+                if (!dependentAnswer || dependentAnswer !== questionData.showIf.answer) {
+                    // Saltar esta pregunta
+                    if (currentQuestion < surveys[currentSurvey].questions.length - 1) {
+                        currentQuestion++;
+                        displayQuestion();
+                        return;
+                    } else {
+                        // Si es la última pregunta, mostrar botón de enviar
+                        showSubmitButton();
+                        return;
+                    }
+                }
+            }
+            
+            const questionElement = document.createElement('div');
+            questionElement.className = 'question';
+            
+            const questionText = document.createElement('div');
+            questionText.className = 'question-text';
+            questionText.textContent = questionData.text;
+            questionElement.appendChild(questionText);
+            
+            const optionsContainer = document.createElement('div');
+            optionsContainer.className = 'options';
+            
+            if (questionData.type === 'radio') {
+                questionData.options.forEach((option, index) => {
+                    const optionElement = document.createElement('div');
+                    optionElement.className = 'option';
+                    
+                    const input = document.createElement('input');
+                    input.type = 'radio';
+                    input.name = 'answer';
+                    input.id = `option-${index}`;
+                    input.value = typeof option === 'object' ? option.text : option;
+                    
+                    // Marcar como seleccionado si ya hay una respuesta
+                    if (answers[currentQuestion] === input.value) {
+                        input.checked = true;
+                    }
+                    
+                    const label = document.createElement('label');
+                    label.htmlFor = `option-${index}`;
+                    
+                    if (typeof option === 'object') {
+                        label.textContent = option.text;
+                        
+                        input.addEventListener('change', () => {
+                            // Limpiar campos de texto anteriores
+                            const existingInputs = optionsContainer.querySelectorAll('.text-input');
+                            existingInputs.forEach(input => input.remove());
+                            
+                            if (option.input) {
+                                const textInput = document.createElement('input');
+                                textInput.type = 'text';
+                                textInput.className = 'text-input';
+                                textInput.placeholder = 'Especifique aquí...';
+                                optionElement.appendChild(textInput);
+                            }
+                        });
+                        
+                        // Si esta opción ya estaba seleccionada, mostrar el campo de texto
+                        if (answers[currentQuestion] === option.text && answers[`${currentQuestion}_text`]) {
+                            input.checked = true;
+                            const textInput = document.createElement('input');
+                            textInput.type = 'text';
+                            textInput.className = 'text-input';
+                            textInput.placeholder = 'Especifique aquí...';
+                            textInput.value = answers[`${currentQuestion}_text`];
+                            optionElement.appendChild(textInput);
+                        }
+                    } else {
+                        label.textContent = option;
+                    }
+                    
+                    optionElement.appendChild(input);
+                    optionElement.appendChild(label);
+                    optionsContainer.appendChild(optionElement);
+                });
+            } else if (questionData.type === 'conditional') {
+                questionData.options.forEach((option, index) => {
+                    const optionElement = document.createElement('div');
+                    optionElement.className = 'option';
+                    
+                    const input = document.createElement('input');
+                    input.type = 'radio';
+                    input.name = 'answer';
+                    input.id = `option-${index}`;
+                    input.value = option.text;
+                    
+                    // Marcar como seleccionado si ya hay una respuesta
+                    if (answers[currentQuestion] === option.text) {
+                        input.checked = true;
+                    }
+                    
+                    const label = document.createElement('label');
+                    label.htmlFor = `option-${index}`;
+                    label.textContent = option.text;
+                    
+                    input.addEventListener('change', () => {
+                        // Limpiar campos de texto anteriores
+                        const existingInputs = optionsContainer.querySelectorAll('.text-input');
+                        existingInputs.forEach(input => input.remove());
+                        
+                        if (option.input) {
+                            const textInput = document.createElement('input');
+                            textInput.type = 'text';
+                            textInput.className = 'text-input';
+                            textInput.placeholder = 'Especifique aquí...';
+                            optionElement.appendChild(textInput);
+                        }
+                    });
+                    
+                    // Si esta opción ya estaba seleccionada, mostrar el campo de texto
+                    if (answers[currentQuestion] === option.text && answers[`${currentQuestion}_text`]) {
+                        input.checked = true;
+                        if (option.input) {
+                            const textInput = document.createElement('input');
+                            textInput.type = 'text';
+                            textInput.className = 'text-input';
+                            textInput.placeholder = 'Especifique aquí...';
+                            textInput.value = answers[`${currentQuestion}_text`];
+                            optionElement.appendChild(textInput);
+                        }
+                    }
+                    
+                    optionElement.appendChild(input);
+                    optionElement.appendChild(label);
+                    optionsContainer.appendChild(optionElement);
+                });
+            } else if (questionData.type === 'text') {
+                const textInput = document.createElement('textarea');
+                textInput.className = 'text-input';
+                textInput.rows = 4;
+                textInput.placeholder = 'Escriba su comentario aquí...';
+                
+                // Rellenar con respuesta anterior si existe
+                if (answers[currentQuestion]) {
+                    textInput.value = answers[currentQuestion];
+                }
+                
+                optionsContainer.appendChild(textInput);
+            }
+            
+            questionElement.appendChild(optionsContainer);
+            surveyForm.appendChild(questionElement);
+            
+            // Actualizar visibilidad de botones
+            updateButtonVisibility();
+        }
+
+        function updateButtonVisibility() {
+            backButton.classList.toggle('hidden', currentQuestion === 0);
+            nextButton.classList.toggle('hidden', currentQuestion === surveys[currentSurvey].questions.length - 1);
+            submitButton.classList.toggle('hidden', currentQuestion !== surveys[currentSurvey].questions.length - 1);
+        }
+
+        function updateProgressBar() {
+            const progress = ((currentQuestion + 1) / surveys[currentSurvey].questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressText.textContent = `Pregunta ${currentQuestion + 1} de ${surveys[currentSurvey].questions.length}`;
+            progressPercent.textContent = `${Math.round(progress)}%`;
+        }
+
+        function saveAnswer() {
+            const questionData = surveys[currentSurvey].questions[currentQuestion];
+            
+            if (questionData.type === 'radio' || questionData.type === 'conditional') {
+                const selectedOption = document.querySelector('input[name="answer"]:checked');
+                
+                if (selectedOption) {
+                    answers[currentQuestion] = selectedOption.value;
+                    
+                    // Guardar texto adicional si existe
+                    const textInput = document.querySelector('.text-input');
+                    if (textInput) {
+                        answers[`${currentQuestion}_text`] = textInput.value;
+                    } else {
+                        // Eliminar texto anterior si ya no existe
+                        delete answers[`${currentQuestion}_text`];
+                    }
+                }
+            } else if (questionData.type === 'text') {
+                const textInput = document.querySelector('.text-input');
+                if (textInput) {
+                    answers[currentQuestion] = textInput.value;
+                }
+            }
+        }
+
+        function goToPreviousQuestion() {
+            saveAnswer();
+            currentQuestion--;
+            displayQuestion();
+            updateProgressBar();
+        }
+
+        function goToNextQuestion() {
+            saveAnswer();
+            currentQuestion++;
+            displayQuestion();
+            updateProgressBar();
+        }
+
+        function showSubmitButton() {
+            nextButton.classList.add('hidden');
+            submitButton.classList.remove('hidden');
+        }
+
+        function submitSurvey() {
+            saveAnswer();
+            
+            // Simular envío
+            submitButton.innerHTML = '<div class="loading"></div> Enviando...';
+            submitButton.disabled = true;
+            
+            setTimeout(() => {
+                // Aquí normalmente enviarías los datos a un servidor
+                console.log('Respuestas de la encuesta:', answers);
+                
+                // Mostrar pantalla de agradecimiento
+                surveyScreen.classList.add('hidden');
+                thankYouScreen.classList.remove('hidden');
+            }, 1500);
+        }
+
+        function startNewSurvey() {
+            thankYouScreen.classList.add('hidden');
+            selectionScreen.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
